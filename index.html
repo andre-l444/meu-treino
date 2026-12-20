@@ -97,6 +97,9 @@ h2{font-size:17px;margin:14px 2px 8px}
 .mh{font-size:11px;color:var(--mu)}
 .mc{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:8px;background:var(--bd);color:var(--mu);font-size:13px;font-style:normal}
 .mc.g{background:var(--ok);color:#fff;font-weight:700}.mc.t{box-shadow:0 0 0 2px var(--ac)}.mc.f{opacity:.45}
+.dl{position:relative;flex:1;text-align:center;line-height:1.25}
+.dl b{display:block;font-size:17px}.dl small{color:var(--mu);font-size:12px}
+.dl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}
 </style>
 </head>
 <body>
@@ -131,7 +134,7 @@ document.getElementById("wl").textContent="Semana "+S.week+" de 24";
 document.getElementById("wk").style.display=S.tab==="Peso"?"none":"flex";
 var m=document.getElementById("main");
 if(S.tab==="Peso"){return renderPeso(m)}
-var d=S.tab,ex=S.items[d],h='<h2>'+DAYS[d][0]+'</h2>';
+var d=S.tab,ex=S.items[d],h=dayBar()+'<h2>'+DAYS[d][0]+'</h2>';
 ex.forEach(function(e){
 var i=e.id,key=lk(d,i,S.week),own=S.loads[key],inh=(own===undefined||own===""),v=curVal(d,e,S.week),dn=S.done[key];
 var pl=prevLoad(d,i,S.week);
@@ -175,9 +178,14 @@ S.items=defItems();S.v=2;
 function mon(d){var x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function autoWeek(){var m=mon(new Date()),ms=ds(m);
 if(S.wk&&S.wk!==ms){var df=Math.round((m-pd(S.wk))/604800000);if(df>0)S.week=Math.min(24,(S.week||1)+df)}S.wk=ms}
-function openToday(){var g=new Date().getDay();S.tab=(g>=1&&g<=5)?["Seg","Ter","Qua","Qui","Sex"][g-1]:"Seg";autoWeek()}
+function openToday(){ld=ds(new Date());var g=new Date().getDay();S.tab=(g>=1&&g<=5)?["Seg","Ter","Qua","Qui","Sex"][g-1]:"Seg";autoWeek()}
 var od=ds(new Date());
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&ds(new Date())!==od){od=ds(new Date());openToday();save(false);render()}});
+var ld=ds(new Date()),WNC=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+function dayBar(){
+var p=pd(ld),hj=ld===ds(new Date()),on=S.log[ld]&&S.log[ld].t===1;
+return '<div class="box"><div class="dbar" style="margin:0"><button data-a="dm" aria-label="Dia anterior">‹</button><label class="dl"><b>'+WNC[p.getDay()]+', dia '+p.getDate()+'</b><small>'+(hj?"hoje":MF[p.getMonth()]+" "+p.getFullYear())+'</small><input type="date" id="dpk" value="'+ld+'"></label><button data-a="dp" aria-label="Próximo dia">›</button></div>'+(on?'<div class="hint" style="text-align:center;margin-top:6px;color:var(--ok)">✓ Este dia já conta como treino ('+S.log[ld].w+')</div>':'<div class="hint" style="text-align:center;margin-top:6px">.</div>')+'</div>';
+}
 var dv="m",dmo=(function(){var d=new Date();d.setDate(1);d.setHours(12,0,0,0);return d})();
 var MN=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],MF=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],WN=["dom","seg","ter","qua","qui","sex","sáb"];
 function ds(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
@@ -396,6 +404,8 @@ if(t.id==="ps"){var v=parseFloat(document.getElementById("pw").value);if(!isNaN(
 var dd=t.getAttribute&&t.getAttribute("data-d");
 if(dd){var bx=t.closest(".box"),pp=pd(dd),lg=S.log[dd],tx=pp.getDate()+"/"+(pp.getMonth()+1)+"/"+pp.getFullYear()+": "+(lg?(lg.t===1?"treinou"+(lg.w?" ("+lg.w+")":""):"não treinou"):"sem registro");
 bx.querySelector(".hd").textContent=tx;return}
+if(a==="dm"){ld=shift(ld,-1);render();return}
+if(a==="dp"){ld=shift(ld,1);render();return}
 if(a==="dvm"){dv="m";render();return}
 if(a==="dvy"){dv="y";render();return}
 if(a==="dmp"||a==="dmn"){dmo.setMonth(dmo.getMonth()+(a==="dmn"?1:-1)*(dv==="y"?12:1));render();return}
@@ -418,7 +428,7 @@ if(ix<0)return;
 if(a==="x"){L.splice(ix,1);save();render();return}
 if(a==="u"||a==="d"){var j=ix+(a==="u"?-1:1);if(j>=0&&j<L.length){var tmp=L[ix];L[ix]=L[j];L[j]=tmp;save();render()}return}
 var key=lk(d,i,S.week),step=L[ix].st;
-if(a==="c"){var it0=L[ix],td=ds(new Date());
+if(a==="c"){var it0=L[ix],td=ld;
 if(!S.done[key]){S.done[key]=true;var cv=curVal(d,it0,S.week);if((S.loads[key]===undefined||S.loads[key]==="")&&cv!=="")setLoad(d,it0,S.week,cv);S.log[td]={t:1,w:d}}
 else{delete S.done[key];var sfx="|"+S.week,any=Object.keys(S.done).some(function(q){return S.done[q]&&q.indexOf(d+"|")===0&&q.slice(-sfx.length)===sfx});
 if(!any&&S.log[td]&&S.log[td].t===1&&S.log[td].w===d)delete S.log[td]}
@@ -481,6 +491,7 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Enter"){var id=ev.
 document.addEventListener("change",function(ev){
 var t=ev.target;
 if(t.id==="fi"){importFile(t);return}
+if(t.id==="dpk"){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){ld=t.value;render()}return}
 if(t.matches&&t.matches('.r2 input[type=number]')){var id2=t.getAttribute("data-i"),it2=S.items[S.tab].filter(function(q){return q.id===id2})[0];if(it2){setLoad(S.tab,it2,S.week,t.value);save();render()}}
 });
 render();
