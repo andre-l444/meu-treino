@@ -100,6 +100,9 @@ h2{font-size:17px;margin:14px 2px 8px}
 .dl{position:relative;flex:1;text-align:center;line-height:1.25}
 .dl b{display:block;font-size:17px}.dl small{color:var(--mu);font-size:12px}
 .dl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}
+.kgw{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:44px;border:1px solid var(--bd);background:var(--in);border-radius:10px}
+.kgw span{flex:none;color:var(--mu);font-size:15px}
+.r2 .kgw input[type=number]{flex:none;width:4.5em;height:100%;border:0;background:transparent;text-align:right;padding:0}
 </style>
 </head>
 <body>
@@ -140,7 +143,7 @@ var i=e.id,key=lk(d,i,S.week),own=S.loads[key],inh=(own===undefined||own===""),v
 var pl=prevLoad(d,i,S.week);
 h+='<div class="ex'+(dn?" done":"")+'" data-id="'+i+'">'+(editing===i?'<div class="add"><input id="en" type="text" maxlength="60" value="'+escq(e.n)+'"><input id="es" type="text" maxlength="24" value="'+escq(e.sr)+'" style="flex:none;width:90px"></div><div class="add"><button data-a="eok" data-i="'+i+'">Salvar</button><button class="g" data-a="eno">Cancelar</button></div>':'<div class="r1"><span class="nm" data-ed="'+i+'">'+esc(e.n)+(e.g?'<small class="gp">'+esc(e.g)+'</small>':'')+'</span><span class="sr" data-ed="'+i+'">'+esc(e.sr)+'</span></div>')+
 '<div class="r2">'+(e.st?'<button data-a="m" data-i="'+i+'">−</button>':'')+
-'<input type="number" inputmode="decimal" step="0.5" min="0" placeholder="kg" class="'+(inh?"inh":"")+'" value="'+v+'" data-i="'+i+'">'+
+'<span class="kgw"><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" class="'+(inh?"inh":"")+'" value="'+v+'" data-i="'+i+'"><span>kg</span></span>'+
 (e.st?'<button data-a="p" data-i="'+i+'">+</button>':'')+
 '<button class="ck" data-a="c" data-i="'+i+'">'+(dn?"✓ Feito":"Feito")+'</button></div>'+
 '<div class="hint tl"><span>'+(inh&&v!==""?"Mantida da última vez":(pl?"Última carga: "+pl:"Sem registro anterior"))+'</span><span class="mv"><span class="grip" aria-label="Arrastar">⠿</span><button data-a="x" data-i="'+i+'" aria-label="Remover">×</button></span></div></div>';
@@ -184,7 +187,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&ds(
 var ld=ds(new Date()),WNC=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 function dayBar(){
 var p=pd(ld),hj=ld===ds(new Date()),on=S.log[ld]&&S.log[ld].t===1;
-return '<div class="box"><div class="dbar" style="margin:0"><button data-a="dm" aria-label="Dia anterior">‹</button><label class="dl"><b>'+WNC[p.getDay()]+', dia '+p.getDate()+'</b><small>'+(hj?"hoje":MF[p.getMonth()]+" "+p.getFullYear())+'</small><input type="date" id="dpk" value="'+ld+'"></label><button data-a="dp" aria-label="Próximo dia">›</button></div>'+(on?'<div class="hint" style="text-align:center;margin-top:6px;color:var(--ok)">✓ Este dia já conta como treino ('+S.log[ld].w+')</div>':'<div class="hint" style="text-align:center;margin-top:6px">.</div>')+'</div>';
+return '<div class="box"><div class="dbar" style="margin:0"><button data-a="dm" aria-label="Dia anterior">‹</button><label class="dl"><b>'+WNC[p.getDay()]+', dia '+p.getDate()+'</b><small>'+(hj?"hoje":MF[p.getMonth()]+" "+p.getFullYear())+'</small><input type="date" id="dpk" value="'+ld+'"></label><button data-a="dp" aria-label="Próximo dia">›</button></div>'+'</div>';
 }
 var dv="m",dmo=(function(){var d=new Date();d.setDate(1);d.setHours(12,0,0,0);return d})();
 var MN=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],MF=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],WN=["dom","seg","ter","qua","qui","sex","sáb"];
